@@ -1,76 +1,70 @@
 # LexGraph
 
-Aplicativo desktop local que extrai entidades e relações de texto com modelos de IA locais ([Ollama](https://ollama.com)) e mostra o resultado como grafo. Escopo e decisões: [Planejamento.md](Planejamento.md).
+Aplicativo desktop que extrai entidades e relações de textos usando modelos locais pelo [Ollama](https://ollama.com) e exibe o resultado em um grafo.
 
-> Estado atual: aplicativo desktop com extração via Ollama, visualização do grafo e scripts de linha de comando.
+## Instalação no Arch Linux
 
-## Aplicativo desktop
+Instale o Ollama. Para placas NVIDIA, use `ollama-cuda`; para AMD, `ollama-rocm`.
 
-Com o ambiente virtual e as dependências instaladas, inicie a interface com:
+```bash
+sudo pacman -S ollama-cuda
+sudo systemctl enable --now ollama
+```
+
+Na pasta do projeto, instale as dependências e baixe um modelo:
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements.txt
+ollama pull qwen2.5:3b-instruct
+```
+
+Abra o aplicativo:
 
 ```bash
 .venv/bin/python src/app.py
 ```
 
-Na janela, atualize a lista de modelos do Ollama, selecione um modelo, digite um texto ou clique em **Abrir documento** para carregar `.docx` ou PDF e clique em **Analisar texto**. O texto extraído fica disponível para revisão antes da análise. PDFs precisam conter texto selecionável; OCR para PDFs escaneados não está incluído. A aba Grafo oferece zoom com a roda do mouse e movimentação com arraste; a aba Lista mostra os mesmos dados em formato textual. **Salvar grafo** exporta o resultado atual como JSON. Arquivos GGUF podem ser registrados no Ollama pela opção **Importar GGUF** (a pasta padrão é `Models/`).
+Para outras distribuições, veja a [página de instalação do Ollama](https://ollama.com/download).
 
-## Instalação
+## Usar o aplicativo
 
-```bash
-# Ollama (Arch; use ollama-cuda/ollama-rocm para GPU). Outras distros: curl -fsSL https://ollama.com/install.sh | sh
-sudo pacman -S ollama
-sudo systemctl enable --now ollama
+Escolha um modelo, digite um texto e clique em **Analisar texto**. Também é possível abrir arquivos `.docx` e PDFs com texto selecionável. PDFs escaneados precisam de OCR, que não está incluído.
 
-# Projeto
-python -m venv .venv
-.venv/bin/pip install -r requirements.txt
-```
+A aba **Grafo** mostra as relações; **Lista** apresenta os mesmos dados em texto. Use **Salvar grafo** para exportar em JSON. A opção **Importar GGUF** registra um arquivo da pasta `Models/` no Ollama.
 
-Se o Ollama não estiver em `http://127.0.0.1:11434`, defina a variável `OLLAMA_HOST`.
+## Modelos
 
-## Adicionar modelos
-
-O Ollama **não** detecta arquivos jogados nas pastas internas dele. Todo modelo precisa ser registrado, de uma destas formas:
-
-1. **Baixar pelo Ollama (recomendado):** `ollama pull qwen2.5:7b-instruct`. Os modelos estão em https://ollama.com/library. Um modelo 7B em Q4 precisa de ~5 GB de RAM/VRAM.
-2. **Arquivo `.gguf` com o script:** baixe um GGUF (no Hugging Face, repositórios `*-GGUF`, por exemplo na quantização `Q4_K_M`), coloque em `Models/` e rode o script (veja abaixo).
-3. **Manual com `Modelfile`:** para personalizar template ou parâmetros:
-   ```bash
-   echo 'FROM ./Models/meu-modelo.gguf' > Modelfile
-   ollama create meu-modelo -f Modelfile
-   ```
-   Pesos em Safetensors também podem ser importados assim. Veja https://docs.ollama.com/import.
-
-## Script de modelos
+Para baixar um modelo pelo Ollama:
 
 ```bash
-scripts/models.py                  # lista o Ollama e importa todos os .gguf de Models/
-scripts/models.py meu-modelo.gguf  # seleciona; se não estiver no Ollama, importa da pasta
-scripts/models.py qwen2.5:7b       # nome do Ollama (com ou sem :tag) ou caminho para .gguf
+ollama pull qwen2.5:3b-instruct
 ```
 
-- **Sem parâmetro:** importa os modelos da pasta um por vez. Se um falhar, mostra o erro e segue para o próximo. Os que já estão registrados são pulados.
-- **Com parâmetro:** procura no Ollama e depois em `Models/`. O modelo escolhido fica salvo em `.lexgraph/config.json`.
-- O nome registrado vem do arquivo: `Qwen2.5-7B.Q4_K_M.gguf` vira `qwen2.5-7b.q4_k_m`.
-- Antes de importar, o script recusa arquivo vazio ou que não seja GGUF e modelo dividido (`-00001-of-00003`) com partes faltando. Arquivos `mmproj*` são ignorados.
-- Use `--models-dir PASTA` para usar outra pasta.
-- Códigos de saída: `0` ok, `1` erro, `3` lote com falhas.
-
-**Importante:** registrar não garante que o modelo rode. O Ollama só valida a arquitetura ao carregar o modelo. Se um modelo importado falhar ao gerar texto, atualize o Ollama ou use outro arquivo. A importação copia o GGUF para o armazenamento do Ollama, então o original em `Models/` pode ser apagado depois.
-
-## Extração (sem UI)
+Para importar um arquivo GGUF, coloque-o em `Models/` e use **Importar GGUF** no aplicativo. Também dá para usar o script:
 
 ```bash
-scripts/extract.py "Albert Einstein é um físico alemão."                 # usa o modelo selecionado
-scripts/extract.py "Einstein nasceu em Ulm." --model qwen2.5:7b --graph .lexgraph/graph.json
+scripts/models.py                 # lista modelos e importa GGUFs de Models/
+scripts/models.py qwen2.5:3b      # seleciona um modelo do Ollama
+scripts/models.py meu-modelo.gguf # importa e seleciona um GGUF
 ```
 
-Com `--graph`, o resultado é somado ao grafo salvo (entidades de mesmo texto viram o mesmo vértice). O modelo responde sob JSON Schema (`format` do Ollama), a resposta é validada com Pydantic e entidades cujo texto não aparece na sentença são descartadas com aviso.
+Importar um GGUF não garante que o modelo seja compatível. O teste de execução acontece quando o Ollama carrega o modelo.
 
-Código: `src/domain/graph.py` (vocabulário, `Entity`, `Relation`, `Graph`), `src/domain/extraction.py` (formato preenchido pelo modelo), `src/services/extraction.py` (prompt e validação), `src/providers/ollama.py` (adaptador).
+## Linha de comando
 
-## Testes
+Para extrair sem abrir a interface:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests
+scripts/extract.py "Albert Einstein é um físico alemão."
 ```
+
+O comando usa o modelo selecionado no app. Para escolher outro, passe `--model`. Para juntar o resultado a um grafo existente, use `--graph caminho.json`.
+
+Para repetir a avaliação básica do modelo:
+
+```bash
+.venv/bin/python scripts/evaluate.py
+```
+
+O [relatório técnico](Relatorio.md) contém a metodologia, os resultados e as referências.
