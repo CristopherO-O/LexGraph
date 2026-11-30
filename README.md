@@ -2,7 +2,17 @@
 
 Aplicativo desktop local que extrai entidades e relações de texto com modelos de IA locais ([Ollama](https://ollama.com)) e mostra o resultado como grafo. Escopo e decisões: [Planejamento.md](Planejamento.md).
 
-> Estado atual: backend pronto (schema, grafo, extração via Ollama) com scripts de linha de comando. A interface ainda não foi implementada.
+> Estado atual: aplicativo desktop com extração via Ollama, visualização do grafo e scripts de linha de comando.
+
+## Aplicativo desktop
+
+Com o ambiente virtual e as dependências instaladas, inicie a interface com:
+
+```bash
+.venv/bin/python src/app.py
+```
+
+Na janela, atualize a lista de modelos do Ollama, selecione um modelo, digite um texto ou clique em **Abrir documento** para carregar `.docx` ou PDF e clique em **Analisar texto**. O texto extraído fica disponível para revisão antes da análise. PDFs precisam conter texto selecionável; OCR para PDFs escaneados não está incluído. A aba Grafo oferece zoom com a roda do mouse e movimentação com arraste; a aba Lista mostra os mesmos dados em formato textual. **Salvar grafo** exporta o resultado atual como JSON. Arquivos GGUF podem ser registrados no Ollama pela opção **Importar GGUF** (a pasta padrão é `Models/`).
 
 ## Instalação
 
