@@ -2,7 +2,7 @@
 
 Aplicativo desktop local que extrai entidades e relações de texto com modelos de IA locais ([Ollama](https://ollama.com)) e mostra o resultado como grafo. Escopo e decisões: [Planejamento.md](Planejamento.md).
 
-> Estado atual: só existe o script de modelos (`scripts/models.py`). Interface e extração ainda não foram implementadas.
+> Estado atual: backend pronto (schema, grafo, extração via Ollama) com scripts de linha de comando. A interface ainda não foi implementada.
 
 ## Instalação
 
@@ -47,6 +47,17 @@ scripts/models.py qwen2.5:7b       # nome do Ollama (com ou sem :tag) ou caminho
 - Códigos de saída: `0` ok, `1` erro, `3` lote com falhas.
 
 **Importante:** registrar não garante que o modelo rode. O Ollama só valida a arquitetura ao carregar o modelo. Se um modelo importado falhar ao gerar texto, atualize o Ollama ou use outro arquivo. A importação copia o GGUF para o armazenamento do Ollama, então o original em `Models/` pode ser apagado depois.
+
+## Extração (sem UI)
+
+```bash
+scripts/extract.py "Albert Einstein é um físico alemão."                 # usa o modelo selecionado
+scripts/extract.py "Einstein nasceu em Ulm." --model qwen2.5:7b --graph .lexgraph/graph.json
+```
+
+Com `--graph`, o resultado é somado ao grafo salvo (entidades de mesmo texto viram o mesmo vértice). O modelo responde sob JSON Schema (`format` do Ollama), a resposta é validada com Pydantic e entidades cujo texto não aparece na sentença são descartadas com aviso.
+
+Código: `src/domain/graph.py` (vocabulário, `Entity`, `Relation`, `Graph`), `src/domain/extraction.py` (formato preenchido pelo modelo), `src/services/extraction.py` (prompt e validação), `src/providers/ollama.py` (adaptador).
 
 ## Testes
 

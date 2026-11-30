@@ -5,11 +5,13 @@ from pathlib import Path
 
 import ollama
 
+from domain.errors import AppError
+
 SPLIT = re.compile(r"(.+)-(\d{5})-of-(\d{5})\.gguf$", re.I)
 client = ollama.Client()  # lê OLLAMA_HOST
 
 
-class ModelError(Exception):
+class ModelError(AppError):
     """Erro com mensagem pronta para o usuário."""
 
 
