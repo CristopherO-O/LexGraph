@@ -371,8 +371,7 @@ class MainWindow(QMainWindow):
         self.status.setText(busy_text)
         self.thread = QThread(self)
         task = Task(action)
-        # Keep a Python reference while the worker runs; otherwise its wrapper
-        # may be collected before the queued result reaches the UI thread.
+
         self.task = task
         self._task_success = success
         task.moveToThread(self.thread)
