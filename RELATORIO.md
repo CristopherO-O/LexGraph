@@ -8,8 +8,6 @@
 
 Este trabalho apresenta o LexGraph, uma aplicação desktop que usa um modelo de linguagem local para identificar entidades e relações em textos em português e organizá-las em um grafo. O sistema integra o Qwen2.5 3B instruct pelo Ollama, solicita uma resposta estruturada em JSON, valida os dados em Python e apresenta o resultado em forma de grafo e lista. Em uma avaliação exploratória de dez sentenças anotadas manualmente, todas as respostas passaram pela validação de schema. O F1 micro foi 0,895 para entidades e 0,737 para relações; seis grafos corresponderam exatamente à referência. Os resultados mostram que a saída estruturada funciona, mas ainda há erros de direção, escolha de rótulo e omissão de entidades.
 
-**Palavras-chave:** PLN; LLM; reconhecimento de entidades; extração de relações; grafo de conhecimento.
-
 ## 1. Introdução
 
 Informações importantes em textos costumam aparecer misturadas à linguagem natural. Para encontrar uma pessoa, uma organização ou a relação entre duas entidades, é necessário ler e interpretar cada trecho. O LexGraph explora uma forma de automatizar parte desse trabalho: recebe texto e monta uma representação explícita das entidades e relações mencionadas.

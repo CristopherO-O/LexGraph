@@ -67,4 +67,4 @@ Para repetir a avaliação básica do modelo:
 .venv/bin/python scripts/evaluate.py
 ```
 
-O [relatório técnico](RELATORIO.md) contém a metodologia, os resultados e as referências.
+O [relatório técnico em Markdown](RELATORIO.md) contém a metodologia, os resultados e as referências. O [PDF para entrega](RELATORIO.pdf) foi gerado a partir dele.
