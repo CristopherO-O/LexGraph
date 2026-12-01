@@ -3,10 +3,6 @@
 **Trabalho Prático 2 — Inteligência Artificial**  
 **Professora:** Érica Carvalho  
 **Integrantes:** Alan Vale, Cristopher Resende e Rodrigo Rezende  
-**Entrega:** 30/11, até 23h59, via SIGAA  
-**Apresentação:** 01 ou 03/12
-
-Antes da entrega, revisar as anotações usadas na avaliação.
 
 ## Resumo
 
@@ -42,7 +38,7 @@ Uma resposta em JSON facilita a integração entre modelo e aplicação, mas JSO
 
 Foi usado **`qwen2.5:3b-instruct`** pelo Ollama. A biblioteca oficial do Ollama lista a variante de 3 bilhões de parâmetros com aproximadamente 1,9 GB, quantização `Q4_K_M` e contexto de 32 mil tokens [3]. O modelo instruct foi escolhido por aceitar instruções, ser disponibilizado para uso local e ter tamanho compatível com uma máquina com 8 GB de RAM.
 
-A execução local evita enviar os textos a uma API remota e torna a demonstração independente de um serviço comercial. O computador usado tem uma GPU NVIDIA GeForce GTX 1650 Mobile/Max-Q identificada, mas não foi possível confirmar que o Ollama a utilizou; assim, os tempos registrados não são apresentados como benchmark de GPU. Não foi feita comparação com outros modelos, e a escolha não deve ser interpretada como prova de que esse é o melhor modelo para a tarefa.
+A execução local evita enviar os textos a uma API remota e torna a demonstração independente de um serviço comercial.  Não foi feita comparação com outros modelos, e a escolha não deve ser interpretada como prova de que esse é o melhor modelo para a tarefa.
 
 ## 4. Metodologia
 
@@ -59,7 +55,7 @@ O processamento segue estas etapas:
 5. Pydantic valida a resposta; o serviço descarta entidades sem trecho correspondente na sentença e relações de uma entidade consigo mesma.
 6. A aplicação monta o grafo, reúne entidades repetidas e exibe grafo e lista. O resultado pode ser salvo em JSON.
 
-O vocabulário contém dez tipos de entidade — entre eles `PESSOA`, `ORGANIZACAO`, `LOCAL`, `PROFISSAO`, `NACIONALIDADE`, `DATA`, `OBRA` e `EVENTO` — e quinze rótulos de relação, como `TEM_PROFISSAO`, `NASCEU_EM`, `LOCALIZADO_EM`, `CRIOU` e `OCORREU_EM`. A versão atual do contrato é `1.0`.
+O vocabulário contém dez tipos de entidade — entre eles `PESSOA`, `ORGANIZACAO`, `LOCAL`, `PROFISSAO`, `NACIONALIDADE`, `DATA`, `OBRA` e `EVENTO` — e quinze rótulos de relação, como `TEM_PROFISSAO`, `NASCEU_EM`, `LOCALIZADO_EM`, `CRIOU` e `OCORREU_EM`. 
 
 ### 4.2 Prompt e inferência
 

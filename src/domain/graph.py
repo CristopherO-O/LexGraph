@@ -1,7 +1,5 @@
 """Estrutura de dados do grafo: entidades são vértices e relações são arestas direcionadas.
 
-Vocabulário e schema são versionados. Mudança incompatível (remover/renomear tipo ou rótulo,
-mudar campos) exige subir SCHEMA_VERSION e explicar no commit.
 """
 
 from itertools import count
