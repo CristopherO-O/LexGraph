@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Avaliação manual pequena da extração de entidades e relações."""
+"""Avaliação  pequena da extração de entidades e relações."""
 
 import argparse
 import sys
@@ -14,7 +13,6 @@ from providers.ollama import OllamaProvider  # noqa: E402
 from services.extraction import extract  # noqa: E402
 
 
-# Rótulos de referência definidos manualmente para esta avaliação.
 CASES = [
     {
         "text": "Albert Einstein é um físico alemão.",
